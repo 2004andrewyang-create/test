@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性格特質心理測驗</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .quiz-card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
+        h2 { color: #333; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .option-btn { padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; transition: all 0.2s; font-size: 1rem; }
+        .option-btn:hover { background: #e7f3ff; border-color: #007bff; }
+        .result-area { display: none; line-height: 1.6; }
+        .result-score { font-size: 1.2rem; font-weight: bold; color: #007bff; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-card" id="quizCard">
+        <h2 id="questionTitle">測驗加載中...</h2>
+        <div class="options" id="optionsContainer"></div>
+        
+        <div class="result-area" id="resultArea">
+            <h2>測驗結果</h2>
+            <p class="result-score" id="scoreDisplay"></p>
+            <p id="resultDesc"></p>
+            <button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; cursor: pointer;">重新測驗</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "當你在社交場合時，你通常會？", a: [{t: "主動與陌生人交談", s: 3}, {t: "只跟熟識的朋友聊天", s: 1}] },
+            { q: "面對壓力時，你傾向於？", a: [{t: "制定計畫並執行", s: 3}, {t: "順其自然，放鬆心態", s: 1}] },
+            { q: "你比較喜歡哪種工作環境？", a: [{t: "充滿挑戰與變動", s: 3}, {t: "穩定且有規律", s: 1}] }
+        ];
+
+        let currentQ = 0;
+        let totalScore = 0;
+
+        function loadQuestion() {
+            if (currentQ < questions.length) {
+                const qData = questions[currentQ];
+                document.getElementById('questionTitle').innerText = qData.q;
+                const container = document.getElementById('optionsContainer');
+                container.innerHTML = '';
+                qData.a.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerText = option.t;
+                    btn.onclick = () => selectOption(option.s);
+                    container.appendChild(btn);
+                });
+            } else {
+                showResult();
+            }
+        }
+
+        function selectOption(score) {
+            totalScore += score;
+            currentQ++;
+            loadQuestion();
+        }
+
+        function showResult() {
+            document.getElementById('questionTitle').style.display = 'none';
+            document.getElementById('optionsContainer').style.display = 'none';
+            document.getElementById('resultArea').style.display = 'block';
+            
+            let desc = "";
+            if (totalScore >= 7) desc = "你是一個充滿活力且具有領導潛質的人，喜歡社交並勇於接受挑戰。";
+            else if (totalScore >= 5) desc = "你是一個平衡穩健的人，在社交與獨處之間能取得良好的和諧。";
+            else desc = "你偏向內斂與深思熟慮，喜歡穩定的環境，是個細心的觀察者。";
+
+            document.getElementById('scoreDisplay').innerText = `您的得分：${totalScore} 分`;
+            document.getElementById('resultDesc').innerText = desc;
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
